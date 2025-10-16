@@ -4,7 +4,7 @@ import { Toaster } from "@/components/ui/toaster";
 
 export const metadata: Metadata = {
   title: "MCQ Data Streamliner",
-  description: "Automate MCQ PDF to Google Sheets conversion.",
+  description: "An application to automate the conversion of MCQ PDFs to Google Sheets.",
 };
 
 export default function RootLayout({
