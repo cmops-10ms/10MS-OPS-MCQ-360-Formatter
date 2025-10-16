@@ -15,6 +15,11 @@ type ViewState = 'initial' | 'processing' | 'processed';
 
 export default function Home() {
   const [view, setView] = useState<ViewState>('initial');
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
 
   useEffect(() => {
     let timer: NodeJS.Timeout;
@@ -46,6 +51,10 @@ export default function Home() {
         return <InitialView onUpload={handleUploadClick} />;
     }
   };
+
+  if (!isClient) {
+    return null;
+  }
 
   return (
     <div className="flex flex-col min-h-screen bg-background">
