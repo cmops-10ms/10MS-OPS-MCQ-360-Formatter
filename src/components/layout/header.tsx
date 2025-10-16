@@ -13,11 +13,9 @@ export function Header() {
   return (
     <header className="py-4 px-4 sm:px-6 md:px-8 border-b bg-card shadow-sm">
       <div className="container mx-auto flex items-center justify-between">
-        <div className="flex items-center gap-4 invisible">
-          {/* This is a placeholder to balance the flexbox */}
-          <Button size="icon" variant="outline">
-            <HomeIcon className="h-5 w-5" />
-          </Button>
+        <div className="text-left">
+            <h2 className="text-sm font-semibold text-foreground">10 Minute School</h2>
+            <p className="text-xs text-muted-foreground">Content Operations</p>
         </div>
         <div className="flex items-center gap-4">
           <div className="p-2 bg-primary/10 rounded-lg">
