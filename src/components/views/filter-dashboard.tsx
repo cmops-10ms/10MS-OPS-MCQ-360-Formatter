@@ -1,118 +1,68 @@
 
 "use client";
 
-import { useState, useMemo, useEffect } from 'react';
+import { useState } from 'react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
-import { CalendarIcon, Filter, RefreshCw, X, Loader2 } from "lucide-react";
-import { format, set, parse, isValid } from "date-fns";
+import { CalendarIcon, Filter, RefreshCw, X } from "lucide-react";
+import { format } from "date-fns";
 import { cn } from '@/lib/utils';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { ScrollArea } from '../ui/scroll-area';
 
 type FilterDashboardProps = {
   onReset: () => void;
 };
 
 const SHEET_ID = '1a_8Fldouy7cYF2c5BPA2XWHO96S0ID_7BIqRns84_gs';
-const API_KEY = process.env.NEXT_PUBLIC_GOOGLE_SHEETS_API_KEY;
-const RANGE = 'Sheet1!A:Z';
-const SUBMITTED_DATE_COLUMN_INDEX = 5; // Column F is the 6th column, so index is 5
+const BASE_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/edit?usp=sharing`;
+const BASE_VIZ_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:html`;
 
 export function FilterDashboard({ onReset }: FilterDashboardProps) {
-  const [allData, setAllData] = useState<string[][]>([]);
-  const [filteredData, setFilteredData] = useState<string[][]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
+  const [sheetUrl, setSheetUrl] = useState(BASE_SHEET_URL);
   const [fromDate, setFromDate] = useState<Date | undefined>();
   const [toDate, setToDate] = useState<Date | undefined>();
   const [fromTime, setFromTime] = useState("00:00");
   const [toTime, setToTime] = useState("23:59");
 
-  useEffect(() => {
-    const fetchData = async () => {
-      setLoading(true);
-      setError(null);
-      try {
-        if (!API_KEY) {
-          throw new Error("API key is not configured. Please add NEXT_PUBLIC_GOOGLE_SHEETS_API_KEY to your environment variables.");
-        }
-        const response = await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values/${RANGE}?key=${API_KEY}`);
-        if (!response.ok) {
-            const errorData = await response.json();
-            throw new Error(errorData.error.message || "Failed to fetch data from Google Sheets.");
-        }
-        const result = await response.json();
-        const values = result.values || [];
-        setAllData(values);
-        setFilteredData(values);
-      } catch (e: any) {
-        setError(e.message);
-        console.error(e);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchData();
-  }, []);
-
   const handleFilter = () => {
-    if (!allData || allData.length < 2) return;
+    let query = `select *`;
+    const conditions = [];
 
-    const header = allData[0];
-    const rows = allData.slice(1);
-
-    const hasFilter = fromDate || toDate;
-
-    if (!hasFilter) {
-      setFilteredData(allData);
-      return;
+    const formatForQuery = (date: Date, time: string) => {
+      const [hours, minutes] = time.split(':');
+      const combinedDate = new Date(date.getFullYear(), date.getMonth(), date.getDate(), parseInt(hours), parseInt(minutes));
+      return `datetime '${format(combinedDate, "yyyy-MM-dd HH:mm:ss")}'`;
+    };
+    
+    // Column F is the 6th column, so we use Col6 in the query
+    if (fromDate) {
+      conditions.push(`F >= ${formatForQuery(fromDate, fromTime)}`);
+    }
+    if (toDate) {
+      conditions.push(`F <= ${formatForQuery(toDate, toTime)}`);
     }
 
-    const startDateTime = fromDate ? set(fromDate, { hours: Number(fromTime.split(':')[0]), minutes: Number(fromTime.split(':')[1]) }) : null;
-    const endDateTime = toDate ? set(toDate, { hours: Number(toTime.split(':')[0]), minutes: Number(toTime.split(':')[1]) }) : null;
-
-    const filteredRows = rows.filter(row => {
-      const dateString = row[SUBMITTED_DATE_COLUMN_INDEX];
-      if (!dateString) return false;
-      
-      // The format from the sheet is "M/d/yyyy HH:mm:ss" (24-hour format)
-      const submittedDate = parse(dateString, "M/d/yyyy HH:mm:ss", new Date());
-      
-      if (!isValid(submittedDate)) {
-        console.warn(`Invalid date format for row: ${dateString}`);
-        return false;
-      }
-      
-      let inRange = true;
-      if (startDateTime && submittedDate < startDateTime) inRange = false;
-      if (endDateTime && submittedDate > endDateTime) inRange = false;
-      return inRange;
-    });
-
-    setFilteredData([header, ...filteredRows]);
+    if (conditions.length > 0) {
+      query += ` where ${conditions.join(' and ')}`;
+    }
+    
+    setSheetUrl(`${BASE_VIZ_URL}&tq=${encodeURIComponent(query)}`);
   };
-
 
   const clearFilters = () => {
     setFromDate(undefined);
     setToDate(undefined);
     setFromTime("00:00");
     setToTime("23:59");
-    setFilteredData(allData);
+    setSheetUrl(BASE_SHEET_URL);
   };
-
-  const header = useMemo(() => filteredData.length > 0 ? filteredData[0] : [], [filteredData]);
-  const body = useMemo(() => filteredData.length > 1 ? filteredData.slice(1) : [], [filteredData]);
 
   return (
     <div className="space-y-6">
-       <Card className="shadow-lg">
+      <Card className="shadow-lg">
         <CardHeader>
           <div className="flex items-center gap-2">
             <Filter className="h-5 w-5" />
@@ -212,40 +162,14 @@ export function FilterDashboard({ onReset }: FilterDashboardProps) {
             </CardDescription>
         </CardHeader>
         <CardContent className="p-2 md:p-4">
-          <ScrollArea className="h-[60vh] w-full rounded-md border">
-            {loading ? (
-              <div className="flex items-center justify-center h-full">
-                <Loader2 className="h-8 w-8 animate-spin text-primary" />
-                <p className="ml-4 text-muted-foreground">Loading data...</p>
-              </div>
-            ) : error ? (
-              <div className="flex items-center justify-center h-full text-destructive">
-                <p>Error: {error}</p>
-              </div>
-            ) : (
-            <Table>
-              <TableHeader className="sticky top-0 bg-muted/50">
-                <TableRow>
-                  {header.map((cell, index) => <TableHead key={index}>{cell}</TableHead>)}
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {body.map((row, rowIndex) => (
-                  <TableRow key={rowIndex}>
-                    {row.map((cell, cellIndex) => (
-                      <TableCell key={cellIndex}>{cell}</TableCell>
-                    ))}
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-            )}
-            {!loading && !error && body.length === 0 && (
-              <div className="text-center p-8 text-muted-foreground">
-                No data found for the selected filters.
-              </div>
-            )}
-          </ScrollArea>
+          <iframe
+            src={sheetUrl}
+            className="w-full h-[60vh] rounded-md border"
+            title="Processed MCQ Data"
+            aria-label="Embedded Google Sheet with processed data"
+          >
+            Loading spreadsheet...
+          </iframe>
         </CardContent>
       </Card>
 
