@@ -39,7 +39,7 @@ export function FilterDashboard({ onReset }: FilterDashboardProps) {
       setError(null);
       try {
         if (!API_KEY) {
-          throw new Error("API key is not configured.");
+          throw new Error("API key is not configured. Please add NEXT_PUBLIC_GOOGLE_SHEETS_API_KEY to your environment variables.");
         }
         const response = await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values/${RANGE}?key=${API_KEY}`);
         if (!response.ok) {
