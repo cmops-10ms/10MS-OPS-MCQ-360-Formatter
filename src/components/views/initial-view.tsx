@@ -11,7 +11,7 @@ export function InitialView({ onUpload }: InitialViewProps) {
     <Card className="text-center shadow-xl">
       <CardHeader>
         <CardTitle className="font-headline text-3xl md:text-4xl">
-          Streamline Your Assessments
+          Streamline Your MCQ Documents
         </CardTitle>
         <CardDescription className="text-base md:text-lg pt-2">
           Automatically convert your MCQ PDFs into structured data. Click the button below to upload your document and start the process.
