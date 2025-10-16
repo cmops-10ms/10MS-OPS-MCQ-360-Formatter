@@ -81,17 +81,12 @@ export function FilterDashboard({ onReset }: FilterDashboardProps) {
       const dateString = row[SUBMITTED_DATE_COLUMN_INDEX];
       if (!dateString) return false;
       
-      const submittedDate = parse(dateString, "M/d/yyyy H:mm:ss", new Date());
+      // The format from the sheet is "M/d/yyyy HH:mm:ss" (24-hour format)
+      const submittedDate = parse(dateString, "M/d/yyyy HH:mm:ss", new Date());
       
       if (!isValid(submittedDate)) {
-        // Try another common format if the first one fails
-        const altDate = parse(dateString, "yyyy-MM-dd HH:mm:ss", new Date());
-        if (!isValid(altDate)) return false;
-        
-        let inRange = true;
-        if (startDateTime && altDate < startDateTime) inRange = false;
-        if (endDateTime && altDate > endDateTime) inRange = false;
-        return inRange;
+        console.warn(`Invalid date format for row: ${dateString}`);
+        return false;
       }
       
       let inRange = true;
@@ -112,8 +107,8 @@ export function FilterDashboard({ onReset }: FilterDashboardProps) {
     setFilteredData(allData);
   };
 
-  const header = filteredData.length > 0 ? filteredData[0] : [];
-  const body = filteredData.length > 1 ? filteredData.slice(1) : [];
+  const header = useMemo(() => filteredData.length > 0 ? filteredData[0] : [], [filteredData]);
+  const body = useMemo(() => filteredData.length > 1 ? filteredData.slice(1) : [], [filteredData]);
 
   return (
     <div className="space-y-6">
@@ -262,3 +257,4 @@ export function FilterDashboard({ onReset }: FilterDashboardProps) {
       </div>
     </div>
   );
+}
