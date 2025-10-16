@@ -52,16 +52,12 @@ export default function Home() {
     }
   };
 
-  if (!isClient) {
-    return null;
-  }
-
   return (
     <div className="flex flex-col min-h-screen bg-background">
       <Header />
       <main className="flex-1 flex flex-col items-center justify-center p-4 sm:p-6 md:p-8">
         <div className="w-full max-w-6xl animate-in fade-in zoom-in-95 duration-500">
-          {renderView()}
+          {isClient ? renderView() : null}
         </div>
       </main>
       <Footer />
