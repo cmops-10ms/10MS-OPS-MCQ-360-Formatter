@@ -17,8 +17,6 @@ type FilterDashboardProps = {
   baseUrl: string;
 };
 
-// Assuming the 'submitted_date' column is the 6th column (F) in the sheet.
-// Google Sheet columns are 1-indexed, so F is 6. In queries it's `Col6`
 const SUBMITTED_DATE_COLUMN = 'Col6';
 
 export function FilterDashboard({ onReset, baseUrl }: FilterDashboardProps) {
@@ -50,19 +48,18 @@ export function FilterDashboard({ onReset, baseUrl }: FilterDashboardProps) {
   };
 
   const displayUrl = useMemo(() => {
-    const sheetId = new URL(baseUrl).pathname.split('/')[3];
-    const baseEmbedUrl = `https://docs.google.com/spreadsheets/d/${sheetId}/edit?rm=minimal`;
+    const sheetUrl = new URL(baseUrl);
+    const sheetId = sheetUrl.pathname.split('/')[3];
     
     const hasFilter = fromDate || toDate;
 
     if (hasFilter) {
       const tq = constructQuery();
-      // Using gviz/tq endpoint to apply filter
       return `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tq=${tq}&rm=minimal`;
     }
     
-    // Default view without filters
-    return baseEmbedUrl;
+    // Default view without filters, making it interactive
+    return `https://docs.google.com/spreadsheets/d/${sheetId}/edit?rm=minimal`;
 
   }, [fromDate, toDate, fromTime, toTime, baseUrl]);
 
@@ -193,4 +190,3 @@ export function FilterDashboard({ onReset, baseUrl }: FilterDashboardProps) {
     </div>
   );
 }
-
