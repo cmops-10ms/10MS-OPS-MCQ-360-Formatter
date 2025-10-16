@@ -13,18 +13,17 @@ export function Header() {
   return (
     <header className="py-4 px-4 sm:px-6 md:px-8 border-b bg-card shadow-sm">
       <div className="container mx-auto flex items-center justify-between">
-        <div className="text-left">
-            <h2 className="text-sm font-semibold text-foreground">10 Minute School</h2>
-            <p className="text-xs text-muted-foreground">Content Operations</p>
-        </div>
         <div className="flex items-center gap-4">
-          <div className="p-2 bg-primary/10 rounded-lg">
-            <FileText className="h-6 w-6 text-primary" />
-          </div>
-          <Link href="/" className="group">
-            <h1 className="text-xl md:text-2xl font-headline font-semibold text-foreground group-hover:text-primary transition-colors">
-              MCQ Data Streamliner
-            </h1>
+          <Link href="/" className="flex items-center gap-4 group">
+            <div className="p-2 bg-primary/10 rounded-lg">
+              <FileText className="h-6 w-6 text-primary" />
+            </div>
+            <div>
+              <h1 className="text-xl md:text-2xl font-headline font-semibold text-foreground group-hover:text-primary transition-colors">
+                MCQ Data Streamliner
+              </h1>
+              <p className="text-xs text-muted-foreground">by 10 Minute School - Content Operations</p>
+            </div>
           </Link>
         </div>
         <div>
