@@ -54,7 +54,7 @@ export default function Home() {
   };
 
   if (!isClient) {
-    return null; // Render nothing on the server
+    return null;
   }
 
   return (
