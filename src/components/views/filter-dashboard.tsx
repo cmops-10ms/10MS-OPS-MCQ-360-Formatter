@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useMemo } from 'react';
@@ -47,14 +48,22 @@ export function FilterDashboard({ onReset, baseUrl }: FilterDashboardProps) {
     }
     return encodeURIComponent(query);
   };
-  
-  const sheetUrl = useMemo(() => {
-    const tq = constructQuery();
-    // The public URL for gviz is different from the /edit URL
+
+  const displayUrl = useMemo(() => {
     const sheetId = new URL(baseUrl).pathname.split('/')[3];
-    const gid = new URL(baseUrl).searchParams.get('gid') || '0';
-    const vizUrl = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?gid=${gid}&tq=${tq}`;
-    return vizUrl;
+    const baseEmbedUrl = `https://docs.google.com/spreadsheets/d/${sheetId}/edit?rm=minimal`;
+    
+    const hasFilter = fromDate || toDate;
+
+    if (hasFilter) {
+      const tq = constructQuery();
+      // Using gviz/tq endpoint to apply filter
+      return `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tq=${tq}&rm=minimal`;
+    }
+    
+    // Default view without filters
+    return baseEmbedUrl;
+
   }, [fromDate, toDate, fromTime, toTime, baseUrl]);
 
   const clearFilters = () => {
@@ -63,13 +72,6 @@ export function FilterDashboard({ onReset, baseUrl }: FilterDashboardProps) {
     setFromTime("00:00");
     setToTime("23:59");
   };
-
-  const embedUrl = useMemo(() => {
-    const sheetId = new URL(baseUrl).pathname.split('/')[3];
-    return `https://docs.google.com/spreadsheets/d/${sheetId}/edit?rm=minimal#gid=0`;
-  }, [baseUrl]);
-
-  const displayUrl = fromDate || toDate ? sheetUrl : embedUrl;
 
   return (
     <div className="space-y-6">
@@ -191,3 +193,4 @@ export function FilterDashboard({ onReset, baseUrl }: FilterDashboardProps) {
     </div>
   );
 }
+
