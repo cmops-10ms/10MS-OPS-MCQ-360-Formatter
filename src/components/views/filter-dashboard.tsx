@@ -24,7 +24,8 @@ const RANGE = 'Sheet1!A:Z';
 const SUBMITTED_DATE_COLUMN_INDEX = 5; // Column F is the 6th column, so index is 5
 
 export function FilterDashboard({ onReset }: FilterDashboardProps) {
-  const [data, setData] = useState<string[][]>([]);
+  const [allData, setAllData] = useState<string[][]>([]);
+  const [filteredData, setFilteredData] = useState<string[][]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -47,7 +48,9 @@ export function FilterDashboard({ onReset }: FilterDashboardProps) {
             throw new Error(errorData.error.message || "Failed to fetch data from Google Sheets.");
         }
         const result = await response.json();
-        setData(result.values || []);
+        const values = result.values || [];
+        setAllData(values);
+        setFilteredData(values);
       } catch (e: any) {
         setError(e.message);
         console.error(e);
@@ -58,23 +61,17 @@ export function FilterDashboard({ onReset }: FilterDashboardProps) {
     fetchData();
   }, []);
 
-  const clearFilters = () => {
-    setFromDate(undefined);
-    setToDate(undefined);
-    setFromTime("00:00");
-    setToTime("23:59");
-  };
+  const handleFilter = () => {
+    if (!allData || allData.length < 2) return;
 
-  const filteredData = useMemo(() => {
-    if (!data || data.length < 2) return [];
-
-    const header = data[0];
-    const rows = data.slice(1);
+    const header = allData[0];
+    const rows = allData.slice(1);
 
     const hasFilter = fromDate || toDate;
 
     if (!hasFilter) {
-      return [header, ...rows];
+      setFilteredData(allData);
+      return;
     }
 
     const startDateTime = fromDate ? set(fromDate, { hours: Number(fromTime.split(':')[0]), minutes: Number(fromTime.split(':')[1]) }) : null;
@@ -84,26 +81,36 @@ export function FilterDashboard({ onReset }: FilterDashboardProps) {
       const dateString = row[SUBMITTED_DATE_COLUMN_INDEX];
       if (!dateString) return false;
       
-      // Handle various potential date formats from Sheets
       const submittedDate = parse(dateString, "M/d/yyyy H:mm:ss", new Date());
       
       if (!isValid(submittedDate)) {
-        return false;
+        // Try another common format if the first one fails
+        const altDate = parse(dateString, "yyyy-MM-dd HH:mm:ss", new Date());
+        if (!isValid(altDate)) return false;
+        
+        let inRange = true;
+        if (startDateTime && altDate < startDateTime) inRange = false;
+        if (endDateTime && altDate > endDateTime) inRange = false;
+        return inRange;
       }
       
       let inRange = true;
-      if (startDateTime && submittedDate < startDateTime) {
-        inRange = false;
-      }
-      if (endDateTime && submittedDate > endDateTime) {
-        inRange = false;
-      }
+      if (startDateTime && submittedDate < startDateTime) inRange = false;
+      if (endDateTime && submittedDate > endDateTime) inRange = false;
       return inRange;
     });
 
-    return [header, ...filteredRows];
+    setFilteredData([header, ...filteredRows]);
+  };
 
-  }, [data, fromDate, toDate, fromTime, toTime]);
+
+  const clearFilters = () => {
+    setFromDate(undefined);
+    setToDate(undefined);
+    setFromTime("00:00");
+    setToTime("23:59");
+    setFilteredData(allData);
+  };
 
   const header = filteredData.length > 0 ? filteredData[0] : [];
   const body = filteredData.length > 1 ? filteredData.slice(1) : [];
@@ -188,7 +195,10 @@ export function FilterDashboard({ onReset }: FilterDashboardProps) {
               </div>
             </div>
             
-            <div className="flex items-end gap-2 col-span-1 lg:col-start-4">
+            <div className="flex items-end gap-2 col-span-1 lg:col-span-2">
+               <Button onClick={handleFilter} className="w-full">
+                <Filter className="mr-2 h-4 w-4" /> Filter
+              </Button>
               <Button onClick={clearFilters} variant="outline" className="w-full">
                 <X className="mr-2 h-4 w-4" /> Clear
               </Button>
@@ -252,4 +262,3 @@ export function FilterDashboard({ onReset }: FilterDashboardProps) {
       </div>
     </div>
   );
-}
