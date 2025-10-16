@@ -50,10 +50,11 @@ export function FilterDashboard({ onReset, baseUrl }: FilterDashboardProps) {
   
   const sheetUrl = useMemo(() => {
     const tq = constructQuery();
-    const url = new URL(baseUrl.split('?')[0].replace('/edit', '/gviz/tq'));
-    url.searchParams.set('tq', decodeURIComponent(tq));
-    url.searchParams.set('gid', baseUrl.substring(baseUrl.lastIndexOf('=') + 1));
-    return url.toString();
+    // The public URL for gviz is different from the /edit URL
+    const sheetId = new URL(baseUrl).pathname.split('/')[3];
+    const gid = new URL(baseUrl).searchParams.get('gid') || '0';
+    const vizUrl = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?gid=${gid}&tq=${tq}`;
+    return vizUrl;
   }, [fromDate, toDate, fromTime, toTime, baseUrl]);
 
   const clearFilters = () => {
@@ -62,6 +63,13 @@ export function FilterDashboard({ onReset, baseUrl }: FilterDashboardProps) {
     setFromTime("00:00");
     setToTime("23:59");
   };
+
+  const embedUrl = useMemo(() => {
+    const sheetId = new URL(baseUrl).pathname.split('/')[3];
+    return `https://docs.google.com/spreadsheets/d/${sheetId}/edit?rm=minimal#gid=0`;
+  }, [baseUrl]);
+
+  const displayUrl = fromDate || toDate ? sheetUrl : embedUrl;
 
   return (
     <div className="space-y-6">
@@ -163,8 +171,8 @@ export function FilterDashboard({ onReset, baseUrl }: FilterDashboardProps) {
         </CardHeader>
         <CardContent className="p-2 md:p-4">
           <iframe
-            key={sheetUrl}
-            src={sheetUrl}
+            key={displayUrl}
+            src={displayUrl}
             className="w-full h-[65vh] rounded-md border"
             title="Processed MCQ Data"
             aria-label="Embedded Google Sheet with processed data"
