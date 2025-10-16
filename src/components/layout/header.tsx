@@ -1,15 +1,10 @@
-import { FileText, Home } from "lucide-react";
+import { FileText } from "lucide-react";
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
 
 export function Header() {
-  const handleHomeClick = () => {
-    window.location.reload();
-  };
-
   return (
     <header className="py-4 px-4 sm:px-6 md:px-8 border-b bg-card shadow-sm">
-      <div className="container mx-auto flex items-center justify-between gap-4">
+      <div className="container mx-auto flex items-center justify-center gap-4">
         <div className="flex items-center gap-4">
           <div className="p-2 bg-primary/10 rounded-lg">
             <FileText className="h-6 w-6 text-primary" />
@@ -20,10 +15,6 @@ export function Header() {
             </h1>
           </Link>
         </div>
-        <Button variant="outline" onClick={handleHomeClick}>
-          <Home className="mr-2 h-4 w-4" />
-          Home
-        </Button>
       </div>
     </header>
   );
