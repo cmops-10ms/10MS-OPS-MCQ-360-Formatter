@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useEffect } from "react";
@@ -59,7 +58,7 @@ export default function Home() {
   return (
     <div className="flex flex-col min-h-screen bg-background">
       <Header />
-      <main className="flex-1 flex flex-col items-center justify-center py-4 px-2 sm:py-6 sm:px-4 md:py-8 md:px-4">
+      <main className="flex-1 flex flex-col items-center justify-center p-0">
         <div className="w-full max-w-7xl mx-auto animate-in fade-in zoom-in-95 duration-500">
           {renderView()}
         </div>
